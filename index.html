@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sentara Akupunktur - Booking & Kritik Saran</title>
+<meta name="theme-color" content="#1F6F9A">
+<style>
+:root{--c1:#1F6F9A;--c2:#0AA760;--ink:#10243A;--mut:#64748B;--bg:#F1F6F9;--line:#DCE6EC}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+.hero{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;text-align:center;padding:26px 18px 64px}
+.hero img{width:74px;height:74px;border-radius:20px;background:#fff;padding:6px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.hero h1{margin:12px 0 2px;font-size:22px;letter-spacing:.06em;text-transform:uppercase}.hero p{margin:0;opacity:.92;font-size:14px}
+.wrap{max-width:520px;margin:-44px auto 28px;padding:0 14px}
+.tabs{display:flex;background:#fff;border-radius:16px;padding:5px;box-shadow:0 4px 16px rgba(16,36,58,.1);margin-bottom:14px}
+.tabs button{flex:1;border:0;background:none;padding:12px 8px;border-radius:12px;font:600 15px inherit;color:var(--mut);cursor:pointer}
+.tabs button.on{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff}
+.card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 16px rgba(16,36,58,.08)}
+label{display:block;font-size:13px;font-weight:600;margin:0 0 5px;color:#334155}.row{margin-bottom:13px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input,select,textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:15px inherit;background:#fff;color:var(--ink)}
+textarea{min-height:84px;resize:vertical}input:focus,select:focus,textarea:focus{outline:0;border-color:var(--c1);box-shadow:0 0 0 3px rgba(31,111,154,.15)}
+.seg{display:flex;gap:8px}.seg label{flex:1;margin:0}.seg input{display:none}.seg span{display:block;text-align:center;padding:11px;border:1.5px solid var(--line);border-radius:12px;font-weight:600;color:var(--mut);cursor:pointer}
+.seg input:checked+span{border-color:var(--c1);background:rgba(31,111,154,.09);color:var(--c1)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:700 16px inherit;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2));cursor:pointer;text-align:center;text-decoration:none}
+.btn:disabled{opacity:.6}.hint{font-size:12.5px;color:var(--mut);margin:2px 0 12px}.err{background:#FDECEC;color:#B42323;border-radius:10px;padding:10px 12px;font-size:13.5px;margin-bottom:12px}.hidden{display:none}
+.stars{display:flex;gap:6px;justify-content:center;margin:4px 0 16px}.stars button{border:0;background:none;font-size:42px;line-height:1;color:#CBD5E1;cursor:pointer;padding:0 2px}.stars button.on{color:#F5B301}
+.ok{text-align:center;padding:10px 4px}.ok .ck{width:64px;height:64px;border-radius:50%;background:rgba(10,167,96,.12);color:var(--c2);font-size:34px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}.ok h3{margin:4px 0 6px}.ok p{color:var(--mut);margin:0 0 14px}
+.foot{text-align:center;color:var(--mut);font-size:12.5px;margin-top:16px}
+</style></head><body>
+<div class="hero"><img id="logo" src="logo.png" alt="Logo"><h1 id="brand">Sentara Akupunktur</h1><p id="tag">Homecare Akupunktur &amp; Bekam</p></div>
+<div class="wrap">
+  <div class="tabs"><button id="tB" class="on">Booking Terapi</button><button id="tK">Kritik &amp; Saran</button></div>
+  <div class="card" id="pB"><div id="bBody" class="foot">Memuat…</div></div>
+  <div class="card hidden" id="pK"></div>
+  <div class="foot" id="alamat"></div>
+</div>
+<script src="config.js"></script>
+<script>
+(function(){
+var API=(window.PASIEN_CONFIG||{}).apiUrl, $=function(s,r){return (r||document).querySelector(s)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+async function api(a,d){var r;try{r=await fetch(API,{method:'POST',body:JSON.stringify({action:a,data:d||{}})})}catch(e){throw new Error('Tidak dapat terhubung. Periksa koneksi internet.')}
+  var j;try{j=await r.json()}catch(e){throw new Error('Respons server tidak valid.')}if(!j.ok)throw new Error(j.error||'Terjadi kesalahan.');return j.data}
+function wa(n){n=String(n||'').replace(/\D/g,'');if(n.charAt(0)==='0')n='62'+n.slice(1);return n?'https://wa.me/'+n:''}
+function tab(k){$('#tB').classList.toggle('on',k==='B');$('#tK').classList.toggle('on',k==='K');$('#pB').classList.toggle('hidden',k!=='B');$('#pK').classList.toggle('hidden',k!=='K')}
+$('#tB').onclick=function(){tab('B')};$('#tK').onclick=function(){tab('K')};
+var S={};
+api('settings.get').then(function(s){S=s||{};var r=document.documentElement.style;if(s.warna1)r.setProperty('--c1',s.warna1);if(s.warna2)r.setProperty('--c2',s.warna2);
+  var b=s.nama||[s.baris1,s.baris2].join(' ').trim();if(b){$('#brand').textContent=b;document.title=b+' - Booking & Kritik Saran'}if(s.tagline)$('#tag').textContent=s.tagline;if(s.logo)$('#logo').src=s.logo;if(s.alamat)$('#alamat').textContent=s.alamat}).catch(function(){});
+function today(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
+api('booking.info').then(function(inf){
+  if(!inf.aktif){$('#bBody').outerHTML='<div class="ok"><h3>Booking online sedang ditutup</h3><p>Silakan hubungi klinik lewat WhatsApp.</p>'+(S.wa?'<a class="btn" href="'+esc(wa(S.wa))+'">Hubungi lewat WhatsApp</a>':'')+'</div>';return}
+  var t=today();
+  $('#pB').innerHTML='<form id="bf" novalidate><div class="row"><label>Nama lengkap pasien</label><input name="nama" autocomplete="name"></div>'+
+   '<div class="row"><label>Jenis kelamin</label><div class="seg"><label><input type="radio" name="jk" value="L"><span>Laki-laki</span></label><label><input type="radio" name="jk" value="P"><span>Perempuan</span></label></div></div>'+
+   '<div class="g2 row"><div><label>Usia (tahun)</label><input name="usia" type="number" inputmode="numeric"></div><div><label>Nomor WhatsApp</label><input name="wa" type="tel" placeholder="08…"></div></div>'+
+   '<div class="row"><label>Alamat lengkap (untuk kunjungan terapis)</label><textarea name="alamat"></textarea></div>'+
+   '<div class="row"><label>Keluhan yang dirasakan</label><textarea name="keluhan"></textarea></div>'+
+   '<div class="row"><label>Layanan yang diinginkan</label><select name="layanan"><option value="">Belum tahu, konsultasikan dulu</option>'+(inf.layanan||[]).map(function(l){return '<option>'+esc(l.nama)+'</option>'}).join('')+'</select></div>'+
+   '<div class="g2 row"><div><label>Tanggal</label><input type="date" name="tanggal" min="'+t+'" value="'+t+'"></div><div><label>Jam (perkiraan)</label><input type="time" name="jam" value="09:00"></div></div>'+
+   '<p class="hint">Jadwal akan dikonfirmasi oleh klinik lewat WhatsApp.</p><div class="err hidden" id="bE"></div><button class="btn" id="bOk">Kirim Booking</button></form>';
+  $('#bf').onsubmit=async function(e){e.preventDefault();var f=this,jk=f.querySelector('input[name=jk]:checked'),btn=$('#bOk'),er=$('#bE');er.classList.add('hidden');
+   var o={nama:f.nama.value,jk:jk?jk.value:'',usia:f.usia.value,wa:f.wa.value,alamat:f.alamat.value,keluhan:f.keluhan.value,layanan:f.layanan.value,tanggal:f.tanggal.value,jam:f.jam.value};
+   btn.disabled=true;btn.textContent='Mengirim…';
+   try{var r=await api('booking.submit',o),w=wa(r.wa),m='Halo, saya '+o.nama+' sudah booking terapi untuk tanggal '+o.tanggal+(o.jam?' pukul '+o.jam:'')+'. Mohon konfirmasinya. Terima kasih.';
+     $('#pB').innerHTML='<div class="ok"><div class="ck">✓</div><h3>Booking terkirim</h3><p>Terima kasih, '+esc(o.nama)+'. Klinik akan menghubungi Anda lewat WhatsApp untuk konfirmasi jadwal.</p>'+(w?'<a class="btn" target="_blank" rel="noopener" href="'+esc(w+'?text='+encodeURIComponent(m))+'">Konfirmasi lewat WhatsApp</a>':'')+'</div>'}
+   catch(x){btn.disabled=false;btn.textContent='Kirim Booking';er.textContent=x.message;er.classList.remove('hidden')}}
+}).catch(function(e){$('#bBody').textContent=e.message});
+/* kritik & saran */
+var rating=0;
+$('#pK').innerHTML='<form id="kf" novalidate><p style="margin:0 0 12px;text-align:center;color:var(--mut)">Bagaimana pengalaman Anda bersama kami?</p><div class="stars" id="st">'+[1,2,3,4,5].map(function(n){return '<button type="button" data-n="'+n+'" aria-label="'+n+' bintang">★</button>'}).join('')+'</div>'+
+ '<div class="row"><label>Nama (boleh dikosongkan)</label><input name="nama" autocomplete="off"></div><div class="row"><label>Kritik / Saran *</label><textarea name="pesan" maxlength="1000"></textarea></div><div class="err hidden" id="kE"></div><button class="btn" id="kOk">Kirim</button></form>';
+$('#st').onclick=function(e){var b=e.target.closest('button');if(!b)return;rating=+b.dataset.n;this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',+x.dataset.n<=rating)})};
+$('#kf').onsubmit=async function(e){e.preventDefault();var f=this,er=$('#kE'),btn=$('#kOk');er.classList.add('hidden');
+ if(!rating){er.textContent='Pilih jumlah bintang.';return er.classList.remove('hidden')}
+ if(!f.pesan.value.trim()){er.textContent='Tuliskan kritik atau saran Anda.';return er.classList.remove('hidden')}
+ btn.disabled=true;btn.textContent='Mengirim…';
+ try{await api('feedback.submit',{bintang:rating,nama:f.nama.value,pesan:f.pesan.value});$('#pK').innerHTML='<div class="ok"><div class="ck">🙏</div><h3>Terima kasih!</h3><p>Masukan Anda sudah kami terima.</p></div>'}
+ catch(x){btn.disabled=false;btn.textContent='Kirim';er.textContent=x.message;er.classList.remove('hidden')}};
+})();
+</script></body></html>
