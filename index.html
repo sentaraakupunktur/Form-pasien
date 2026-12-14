@@ -35,7 +35,7 @@ textarea{min-height:84px;resize:vertical}input:focus,select:focus,textarea:focus
 <script src="config.js"></script>
 <script>
 (function(){
-var API=(window.PASIEN_CONFIG||{}).apiUrl, $=function(s,r){return (r||document).querySelector(s)};
+var API=(window.PASIEN_CONFIG||{}).apiUrl,WA='https://wa.me/'+String((window.PASIEN_CONFIG||{}).waKlinik||'6285292566690').replace(/\D/g,''), $=function(s,r){return (r||document).querySelector(s)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 async function api(a,d){var r;try{r=await fetch(API,{method:'POST',body:JSON.stringify({action:a,data:d||{}})})}catch(e){throw new Error('Tidak dapat terhubung. Periksa koneksi internet.')}
   var j;try{j=await r.json()}catch(e){throw new Error('Respons server tidak valid.')}if(!j.ok)throw new Error(j.error||'Terjadi kesalahan.');return j.data}
@@ -60,8 +60,13 @@ api('booking.info').then(function(inf){
   $('#bf').onsubmit=async function(e){e.preventDefault();var f=this,jk=f.querySelector('input[name=jk]:checked'),btn=$('#bOk'),er=$('#bE');er.classList.add('hidden');
    var o={nama:f.nama.value,jk:jk?jk.value:'',usia:f.usia.value,wa:f.wa.value,alamat:f.alamat.value,keluhan:f.keluhan.value,layanan:f.layanan.value,tanggal:f.tanggal.value,jam:f.jam.value};
    btn.disabled=true;btn.textContent='Mengirim…';
-   try{var r=await api('booking.submit',o),w=wa(r.wa),m='Halo, saya '+o.nama+' sudah booking terapi untuk tanggal '+o.tanggal+(o.jam?' pukul '+o.jam:'')+'. Mohon konfirmasinya. Terima kasih.';
-     $('#pB').innerHTML='<div class="ok"><div class="ck">✓</div><h3>Booking terkirim</h3><p>Terima kasih, '+esc(o.nama)+'. Klinik akan menghubungi Anda lewat WhatsApp untuk konfirmasi jadwal.</p>'+(w?'<a class="btn" target="_blank" rel="noopener" href="'+esc(w+'?text='+encodeURIComponent(m))+'">Konfirmasi lewat WhatsApp</a>':'')+'</div>'}
+   try{await api('booking.submit',o);
+     var jkT=o.jk==='L'?'Laki-laki':(o.jk==='P'?'Perempuan':'-'),tgl=o.tanggal?new Date(o.tanggal+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'-';
+     var m='Halo Sentara Akupunktur, saya sudah mengisi booking terapi online. Mohon dikonfirmasi jadwalnya.\n\n'+
+       'Nama: '+o.nama+'\nJenis kelamin / usia: '+jkT+' / '+(o.usia||'-')+' th\nNo. WhatsApp: '+o.wa+'\nAlamat: '+(o.alamat||'-')+'\nKeluhan: '+(o.keluhan||'-')+'\nLayanan: '+(o.layanan||'Konsultasi dulu')+'\nJadwal: '+tgl+(o.jam?' pukul '+o.jam:'')+'\n\nTerima kasih.',
+       link=WA+'?text='+encodeURIComponent(m);
+     $('#pB').innerHTML='<div class="ok"><div class="ck">✓</div><h3>Booking terkirim</h3><p>Terima kasih, '+esc(o.nama)+'. Anda akan diarahkan ke WhatsApp Sentara Akupunktur untuk konfirmasi jadwal.</p><a class="btn" href="'+esc(link)+'">Lanjut ke WhatsApp</a><p class="hint" id="cd" style="margin-top:10px"></p></div>';
+     var n=4,tm=setInterval(function(){n--;if(n<=0){clearInterval(tm);location.href=link}else $('#cd').textContent='Membuka WhatsApp dalam '+n+' detik…'},1000);$('#cd').textContent='Membuka WhatsApp dalam '+n+' detik…'}
    catch(x){btn.disabled=false;btn.textContent='Kirim Booking';er.textContent=x.message;er.classList.remove('hidden')}}
 }).catch(function(e){$('#bBody').textContent=e.message});
 /* kritik & saran */
